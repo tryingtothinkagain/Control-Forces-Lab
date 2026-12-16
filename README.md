@@ -2,6 +2,16 @@
 
 A classroom physics visualization mod for **Kerbal Space Program 1.12.x** (VAB & SPH) designed for teaching **torque ($\tau = r \times F$)**, **levers & fulcrums**, **force couples vs. net translational force**, **moment of inertia ($I$)**, and **takeoff rotation / tail-strike geometry**.
 
+### Download (For Students & Players)
+
+- **Direct Download (v1.0.0):** [ControlForcesLab-v1.0.0.zip](https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/download/v1.0.0/ControlForcesLab-v1.0.0.zip)
+- **All Releases:** https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/latest
+
+**3-Step Install:**
+1. Download `ControlForcesLab-v1.0.0.zip` above and unzip it.
+2. Open the unzipped `GameData` folder and copy the `ControlTorqueLab` folder into your `Kerbal Space Program/GameData/` folder (so the path ends with `GameData/ControlTorqueLab/Plugins/ControlTorqueLab.dll`).
+3. Launch KSP, enter the **SPH** or **VAB**, and click the **Control Forces Lab** lever/fulcrum icon on the right-hand toolbar (or press **`Alt+T`**).
+
 ---
 
 ## Features
