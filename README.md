@@ -59,3 +59,10 @@ The build automatically copies the compiled plugin to `GameData/ControlTorqueLab
 2. **Axis Permissions (`Pitch / Yaw / Roll`)**: Place a vertical tail fin above the CoM and filter to `Roll` — with `Roll` left enabled, it pushes sideways and induces a net translational sideslip force. Right-click the fin to disable `Roll` and `Pitch`, leaving only its cyan `Yaw` vector.
 3. **Moment of Inertia ($I = \sum m r^2$)**: Mount two full fuel tanks near the fuselage, note $I_{\text{roll}}$ and $\alpha_{\text{roll}}$, then slide the tanks out to the wingtips — same mass, same CoM, same ailerons, dramatically higher $I_{\text{roll}}$ and lower $\alpha_{\text{roll}}$.
 4. **Takeoff Rotation vs. Tail-Strike Tradeoff**: Switch to **Rear Wheel Pivot + Tail Strike** and slide the rear landing gear forward and backward behind the CoM to explore the real-world aerospace tradeoff between easy takeoff rotation and tail-strike clearance.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
