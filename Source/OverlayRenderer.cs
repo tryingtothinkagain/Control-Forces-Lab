@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ControlTorqueLab
+namespace ControlForcesLab
 {
     public sealed class OverlaySettings
     {

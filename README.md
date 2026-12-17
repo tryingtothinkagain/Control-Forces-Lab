@@ -4,12 +4,12 @@ A classroom physics visualization mod for **Kerbal Space Program 1.12.x** (VAB &
 
 ### Download (For Students & Players)
 
-- **Direct Download (v1.1.0):** [ControlForcesLab-v1.1.0.zip](https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/download/v1.1.0/ControlForcesLab-v1.1.0.zip)
+- **Direct Download (v1.1.1):** [ControlForcesLab-v1.1.1.zip](https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/download/v1.1.1/ControlForcesLab-v1.1.1.zip)
 - **All Releases:** https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/latest
 
 **3-Step Install:**
-1. Download `ControlForcesLab-v1.1.0.zip` above and unzip it.
-2. Open the unzipped `GameData` folder and copy the `ControlTorqueLab` folder into your `Kerbal Space Program/GameData/` folder (so the path ends with `GameData/ControlTorqueLab/Plugins/ControlTorqueLab.dll`).
+1. Download `ControlForcesLab-v1.1.1.zip` above and unzip it.
+2. Open the unzipped `GameData` folder and copy the `ControlForcesLab` folder into your `Kerbal Space Program/GameData/` folder (so the path ends with `GameData/ControlForcesLab/Plugins/ControlForcesLab.dll`).
 3. Launch KSP, enter the **SPH** or **VAB**, and click the **Control Forces Lab** lever/fulcrum icon on the right-hand toolbar (or press **`Alt+T`**).
 
 ---
@@ -44,9 +44,9 @@ Switch to **Rear Wheel Pivot + Tail Strike** in the toolbar window to demonstrat
 
 ## Installation
 
-1. Copy the `GameData/ControlTorqueLab` folder into your KSP `GameData` directory:
+1. Copy the `GameData/ControlForcesLab` folder into your KSP `GameData` directory:
    ```
-   <Your KSP Install>/GameData/ControlTorqueLab/
+   <Your KSP Install>/GameData/ControlForcesLab/
    ```
 2. Launch Kerbal Space Program and enter the **SPH** or **VAB**.
 3. Click the **Control Forces Lab** fulcrum/lever icon on the right-hand AppLauncher toolbar (or press **`Alt+T`**) to toggle the HUD panel.
@@ -58,10 +58,10 @@ Switch to **Rear Wheel Pivot + Tail Strike** in the toolbar window to demonstrat
 Requires the .NET SDK with .NET Framework 4.7.2 targeting pack and a local KSP 1.12.x installation:
 
 ```powershell
-dotnet build ControlTorqueLab.csproj -c Release -p:KspDir="C:\Path\To\Kerbal Space Program"
+dotnet build ControlForcesLab.csproj -c Release -p:KspDir="C:\Path\To\Kerbal Space Program"
 ```
 
-The build automatically copies the compiled plugin to `GameData/ControlTorqueLab/Plugins/ControlTorqueLab.dll`.
+The build automatically copies the compiled plugin to `GameData/ControlForcesLab/Plugins/ControlForcesLab.dll`.
 
 ---
 

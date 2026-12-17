@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using ModuleWheels;
 using UnityEngine;
 
-namespace ControlTorqueLab
+namespace ControlForcesLab
 {
     /// <summary>
     /// Detects landing gear wheel ground-contact points, identifies the rear main landing gear

@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <AssemblyName>ControlTorqueLab</AssemblyName>
-    <RootNamespace>ControlTorqueLab</RootNamespace>
+    <AssemblyName>ControlForcesLab</AssemblyName>
+    <RootNamespace>ControlForcesLab</RootNamespace>
     <LangVersion>7.3</LangVersion>
     <OutputType>Library</OutputType>
     <DebugType>portable</DebugType>
@@ -57,7 +57,7 @@
 
   <Target Name="DeployToModFolder" AfterTargets="Build">
     <PropertyGroup>
-      <ModPluginsDir>$(MSBuildProjectDirectory)\GameData\ControlTorqueLab\Plugins</ModPluginsDir>
+      <ModPluginsDir>$(MSBuildProjectDirectory)\GameData\ControlForcesLab\Plugins</ModPluginsDir>
     </PropertyGroup>
     <MakeDir Directories="$(ModPluginsDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModPluginsDir)" SkipUnchangedFiles="true" />

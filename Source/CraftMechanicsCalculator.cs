@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace ControlTorqueLab
+namespace ControlForcesLab
 {
     /// <summary>
     /// Computes Center of Mass, Moment of Inertia tensor diagonal, per-axis control surface forces

@@ -2,18 +2,18 @@ using System;
 using KSP.UI.Screens;
 using UnityEngine;
 
-namespace ControlTorqueLab
+namespace ControlForcesLab
 {
     /// <summary>
-    /// Main VAB/SPH addon for Control Torque Lab.
+    /// Main VAB/SPH addon for Control Forces Lab.
     /// Registers an AppLauncher toolbar button, tracks vessel edits and part tweakable changes in real time,
     /// renders the 3D force/lever/pivot/tail-strike overlays, and displays a compact classroom physics HUD.
     /// </summary>
     [KSPAddon(KSPAddon.Startup.EditorAny, false)]
-    public sealed class ControlTorqueLabAddon : MonoBehaviour
+    public sealed class ControlForcesLabAddon : MonoBehaviour
     {
         private const int WindowId = 847291;
-        private const string ClickLockId = "ControlTorqueLab_WindowHover";
+        private const string ClickLockId = "ControlForcesLab_WindowHover";
         private const float RefreshIntervalSec = 0.08f;
 
         private readonly OverlaySettings _settings = new OverlaySettings();
