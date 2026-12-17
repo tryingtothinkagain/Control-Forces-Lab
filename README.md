@@ -4,11 +4,11 @@ A classroom physics visualization mod for **Kerbal Space Program 1.12.x** (VAB &
 
 ### Download (For Students & Players)
 
-- **Direct Download (v1.0.0):** [ControlForcesLab-v1.0.0.zip](https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/download/v1.0.0/ControlForcesLab-v1.0.0.zip)
+- **Direct Download (v1.1.0):** [ControlForcesLab-v1.1.0.zip](https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/download/v1.1.0/ControlForcesLab-v1.1.0.zip)
 - **All Releases:** https://github.com/tryingtothinkagain/Control-Forces-Lab/releases/latest
 
 **3-Step Install:**
-1. Download `ControlForcesLab-v1.0.0.zip` above and unzip it.
+1. Download `ControlForcesLab-v1.1.0.zip` above and unzip it.
 2. Open the unzipped `GameData` folder and copy the `ControlTorqueLab` folder into your `Kerbal Space Program/GameData/` folder (so the path ends with `GameData/ControlTorqueLab/Plugins/ControlTorqueLab.dll`).
 3. Launch KSP, enter the **SPH** or **VAB**, and click the **Control Forces Lab** lever/fulcrum icon on the right-hand toolbar (or press **`Alt+T`**).
 
@@ -25,6 +25,8 @@ A classroom physics visualization mod for **Kerbal Space Program 1.12.x** (VAB &
 - **Net Translational Force Vectors**: When one or more control surfaces combine into an unbalanced linear force rather than cancelling into a pure force couple (for example, twin rear elevators both pushing down, or larger forward canards overpowering smaller rear elevons), a bold double-headed **`Net Trans. Force`** arrow appears at the CoM showing $\vec{F}_{\text{net}} = \sum \vec{F}_i$.
   - Defaults to pure perpendicular aerodynamic lift/sideforce so symmetric couples cleanly show `0 (couple)`.
   - Includes an optional **`Include Aft Drag`** toggle to add KSP's aft-tilted flap-deflection induced-drag component (`perpendicularOnly = false`) when introducing drag from control deflections.
+- **Torque : Translation Balance Bar & Effective Ratio (`τ/F`)**: Visual dual-color split bar in the HUD comparing rotational acceleration at the craft's radius of gyration ($a_{\text{rot}} = \alpha \sqrt{I/M}$) against linear CoM acceleration ($a_{\text{trans}} = F_{\text{net}} / M$), alongside the exact effective lever ratio $\tau / F_{\text{net}}$ (in `kN·m` per `kN` = meters; `∞` for a pure couple).
+- **3D Instantaneous Pivot Marker**: Displays the exact center of zero linear acceleration ($\vec{\rho} = \dfrac{\vec{a}_{\text{CoM},\perp} \times \hat{e}}{\alpha}$) where the craft instantaneously rotates for each active axis—centered directly on the CoM for a pure couple, and visibly shifted along a dashed connector line (with hinge pin and target rings) whenever an unbalanced net force accompanies torque.
 - **Moment of Inertia & Angular Acceleration**: Live Pitch, Yaw, and Roll readout of torque ($\tau$, kN·m), Moment of Inertia ($I$, t·m²), and estimated angular acceleration ($\alpha = |\tau| / I$, °/s²) at a configurable Kerbin sea-level reference airspeed.
 
 ### 2. Rear Wheel Pivot + Tail-Strike Mode (Alt Display Mode)

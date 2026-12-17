@@ -141,9 +141,24 @@ namespace ControlTorqueLab
         public Vector3 NetTranslationForce;   // Vector sum of surface forces (kN)
         public float SumOfForceMagnitudes;    // Scalar sum of individual force magnitudes (kN)
         public Vector3 NetTorqueWorld;        // Sum(r x F) in world space (kN*m)
-        public float AxisTorque;              // Component of NetTorqueWorld along this control axis (kN*m)
+        public float AxisTorque;              // Signed component of NetTorqueWorld along this control axis (kN*m)
         public float MomentOfInertia;         // Moment of inertia about this axis (t*m^2)
         public float AngularAccelRad;         // |AxisTorque| / MomentOfInertia (rad/s^2)
+        public float SignedAngularAccelRad;   // AxisTorque / MomentOfInertia (rad/s^2)
+
+        // Torque : Translation ratio metrics
+        public float RadiusOfGyration;        // k_g = sqrt(I / M) in meters
+        public float LinearAccelCoM;          // a_trans = F_net / M in m/s^2
+        public float RotationalAccelAtKg;     // a_rot = |alpha| * k_g in m/s^2
+        public float TorqueToForceRatio;      // |AxisTorque| / F_net in kN*m per kN (= meters); PositiveInfinity for pure couple
+        public float RotationShare;           // a_rot / (a_rot + a_trans) in [0, 1]
+
+        // Instantaneous center of zero acceleration (actual instantaneous pivot point in free flight)
+        public bool HasInstantaneousPivot;
+        public Vector3 InstantaneousPivotWorld;
+        public Vector3 InstantaneousPivotOffset;
+        public float InstantaneousPivotDistance;
+        public Vector3 RotationAxisWorld;
 
         public float NetForceMagnitude => NetTranslationForce.magnitude;
 

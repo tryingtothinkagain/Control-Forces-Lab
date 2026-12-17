@@ -14,6 +14,7 @@ namespace ControlTorqueLab
 
         public bool ShowLeverLines = true;
         public bool ShowNetTranslation = true;
+        public bool ShowInstantaneousPivot = true;
         public bool Show3DLabels = true;
         public bool ShowLeverLengthLabels = false;
         public bool ShowXRayThroughCraft = true;
@@ -278,6 +279,12 @@ namespace ControlTorqueLab
                 DrawNetTranslationForces(snapshot, settings, cam, refForceScale, alphaMult, collectLabels);
             }
 
+            // 5. Instantaneous Pivot (Center of Zero Acceleration) marker(s) in free-flight CoM mode
+            if (!pivotMode && settings.ShowInstantaneousPivot)
+            {
+                DrawInstantaneousPivots(snapshot, settings, cam, alphaMult, collectLabels);
+            }
+
             GL.End();
         }
 
@@ -427,6 +434,111 @@ namespace ControlTorqueLab
                         WorldPos = snapshot.CoM + dir * (arrowLen + shaftRadius * 4.5f),
                         Text = $"Net Trans. Force ({LabColors.AxisName(axis)}){dragTag}\n{mag:F1} kN from {agg.ContributingSurfaces} {surfWord}",
                         AccentColor = baseAxis
+                    });
+                }
+            }
+        }
+
+        private void DrawInstantaneousPivots(
+            VesselMechanicsSnapshot snapshot,
+            OverlaySettings settings,
+            Camera cam,
+            float alphaMult,
+            bool collectLabels)
+        {
+            const float maxVisualDistance = 15f;
+
+            for (int a = 0; a < 3; a++)
+            {
+                ControlAxis axis = (ControlAxis)a;
+                if (!ShouldShowAxis(axis, settings.Filter)) continue;
+
+                AxisAggregate agg = snapshot.GetAggregate(axis);
+                if (!agg.HasInstantaneousPivot) continue;
+
+                Color axisCol = LabColors.ForAxis(axis);
+                Color pinCol = Color.Lerp(axisCol, Color.white, 0.35f);
+                Color drawCol = WithAlpha(pinCol, 0.96f * alphaMult);
+                Color ringCol = WithAlpha(axisCol, 0.92f * alphaMult);
+
+                float dist = agg.InstantaneousPivotDistance;
+                Vector3 axisDir = agg.RotationAxisWorld.sqrMagnitude > 0.5f
+                    ? agg.RotationAxisWorld.normalized
+                    : Vector3.right;
+
+                if (dist < 0.04f)
+                {
+                    // Pure couple: instantaneous pivot coincides with the Center of Mass
+                    float camDistCoM = Vector3.Distance(cam.transform.position, snapshot.CoM);
+                    float r = Mathf.Clamp(camDistCoM * 0.020f, 0.13f, 0.55f);
+                    float thick = Mathf.Clamp(camDistCoM * 0.0022f, 0.008f, 0.04f);
+
+                    DrawRing3D(snapshot.CoM, axisDir, r, thick, 24, ringCol);
+
+                    if (collectLabels && settings.Filter != AxisFilter.All)
+                    {
+                        _labels.Add(new WorldLabel
+                        {
+                            WorldPos = snapshot.CoM + Vector3.up * (r + 0.25f),
+                            Text = $"{LabColors.AxisName(axis)} Pivot: At CoM\n(Pure Couple)",
+                            AccentColor = axisCol
+                        });
+                    }
+                    continue;
+                }
+
+                bool clamped = dist > maxVisualDistance;
+                Vector3 clampedOffset = clamped
+                    ? agg.InstantaneousPivotOffset.normalized * maxVisualDistance
+                    : agg.InstantaneousPivotOffset;
+                Vector3 pivotPos = snapshot.CoM + clampedOffset;
+
+                float camDist = Vector3.Distance(cam.transform.position, pivotPos);
+                float lineW = Mathf.Clamp(camDist * 0.0022f, 0.009f, 0.042f);
+                float pinRadius = Mathf.Clamp(camDist * 0.0030f, 0.014f, 0.055f);
+                float pinHalfLen = Mathf.Clamp(camDist * 0.030f, 0.22f, 0.85f);
+                float outerRingR = Mathf.Clamp(camDist * 0.017f, 0.11f, 0.44f);
+
+                // Dashed shift line from CoM to the shifted instantaneous pivot
+                DrawDashedRibbonLine(
+                    snapshot.CoM,
+                    pivotPos,
+                    lineW,
+                    0.14f,
+                    0.10f,
+                    WithAlpha(axisCol, 0.72f * alphaMult),
+                    cam);
+
+                // 3D hinge pin along the rotation axis + concentric bullseye rings at the pivot point
+                Vector3 pinA = pivotPos - axisDir * pinHalfLen;
+                Vector3 pinB = pivotPos + axisDir * pinHalfLen;
+                Draw3DCylinder(pinA, pinB, pinRadius, 8, drawCol);
+                DrawCameraFacingDisc(pinA, pinRadius * 1.7f, 10, drawCol, cam);
+                DrawCameraFacingDisc(pinB, pinRadius * 1.7f, 10, drawCol, cam);
+
+                DrawRing3D(pivotPos, axisDir, outerRingR, lineW * 0.95f, 22, ringCol);
+                DrawRing3D(pivotPos, axisDir, outerRingR * 0.52f, lineW * 0.75f, 18, drawCol);
+
+                if (collectLabels)
+                {
+                    float fwdProj = Vector3.Dot(agg.InstantaneousPivotOffset, snapshot.NoseDir);
+                    string dirDesc;
+                    if (Mathf.Abs(fwdProj) > 0.7f * dist)
+                        dirDesc = fwdProj >= 0f ? "fwd of CoM" : "aft of CoM";
+                    else
+                        dirDesc = "from CoM";
+
+                    string distText = clamped
+                        ? $">{maxVisualDistance:F0} m {dirDesc} (mostly trans.)"
+                        : $"{dist:F2} m {dirDesc}";
+
+                    // Offset label cleanly along the pivot pin so it stays separated from CoM arrows
+                    Vector3 labelPos = pivotPos + axisDir * (pinHalfLen + outerRingR * 0.5f);
+                    _labels.Add(new WorldLabel
+                    {
+                        WorldPos = labelPos,
+                        Text = $"{LabColors.AxisName(axis)} Pivot\n{distText}",
+                        AccentColor = axisCol
                     });
                 }
             }

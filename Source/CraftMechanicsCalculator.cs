@@ -227,14 +227,14 @@ namespace ControlTorqueLab
                 }
             }
 
-            // 6. Assign Moment of Inertia & Angular Acceleration per axis
+            // 6. Assign Moment of Inertia, Angular Acceleration, Torque:Translation ratio & Instantaneous Pivot per axis
             float pitchInertia = useWheelPivot
                 ? snapshot.TailStrike.PivotMomentOfInertia
                 : snapshot.InertiaPitch;
 
-            FinalizeAggregate(aggPitch, pitchInertia);
-            FinalizeAggregate(aggYaw, snapshot.InertiaYaw);
-            FinalizeAggregate(aggRoll, snapshot.InertiaRoll);
+            FinalizeAggregate(aggPitch, pitchInertia, snapshot.TotalMassTonnes, snapshot.CoM, snapshot.RightDir);
+            FinalizeAggregate(aggYaw, snapshot.InertiaYaw, snapshot.TotalMassTonnes, snapshot.CoM, snapshot.VentralDir);
+            FinalizeAggregate(aggRoll, snapshot.InertiaRoll, snapshot.TotalMassTonnes, snapshot.CoM, snapshot.NoseDir);
 
             // 7. Compute takeoff rotation torque & estimated rotation speed V_R about the rear wheel pivot
             if (snapshot.TailStrike.HasRearPivot)
@@ -690,10 +690,78 @@ namespace ControlTorqueLab
             agg.AxisTorque += -Vector3.Dot(Vector3.Cross(lever, force), axisDir);
         }
 
-        private static void FinalizeAggregate(AxisAggregate agg, float inertia)
+        private static void FinalizeAggregate(
+            AxisAggregate agg,
+            float inertia,
+            float totalMassTonnes,
+            Vector3 coM,
+            Vector3 axisDirNormalized)
         {
             agg.MomentOfInertia = Mathf.Max(0.01f, inertia);
-            agg.AngularAccelRad = Mathf.Abs(agg.AxisTorque) / agg.MomentOfInertia;
+            agg.SignedAngularAccelRad = agg.AxisTorque / agg.MomentOfInertia;
+            agg.AngularAccelRad = Mathf.Abs(agg.SignedAngularAccelRad);
+            agg.RotationAxisWorld = axisDirNormalized;
+
+            float safeMass = Mathf.Max(1e-4f, totalMassTonnes);
+            agg.RadiusOfGyration = Mathf.Sqrt(agg.MomentOfInertia / safeMass);
+
+            // Force perpendicular to the rotation axis drives planar motion & shifts the instantaneous pivot
+            Vector3 netFPerp = Vector3.ProjectOnPlane(agg.NetTranslationForce, axisDirNormalized);
+            float netFMag = agg.NetForceMagnitude;
+            agg.LinearAccelCoM = netFMag / safeMass;
+            agg.RotationalAccelAtKg = agg.AngularAccelRad * agg.RadiusOfGyration;
+
+            float absTorque = Mathf.Abs(agg.AxisTorque);
+            if (agg.ContributingSurfaces == 0)
+            {
+                agg.TorqueToForceRatio = 0f;
+                agg.RotationShare = 0f;
+                agg.HasInstantaneousPivot = false;
+                agg.InstantaneousPivotWorld = coM;
+                agg.InstantaneousPivotOffset = Vector3.zero;
+                agg.InstantaneousPivotDistance = 0f;
+                return;
+            }
+
+            if (!agg.HasSignificantNetTranslation && absTorque > 1e-4f)
+            {
+                agg.TorqueToForceRatio = float.PositiveInfinity;
+                agg.RotationShare = 1f;
+            }
+            else if (netFMag > 1e-4f)
+            {
+                agg.TorqueToForceRatio = absTorque / netFMag;
+                float denom = agg.RotationalAccelAtKg + agg.LinearAccelCoM;
+                agg.RotationShare = denom > 1e-6f ? Mathf.Clamp01(agg.RotationalAccelAtKg / denom) : 0f;
+            }
+            else
+            {
+                agg.TorqueToForceRatio = 0f;
+                agg.RotationShare = 0f;
+            }
+
+            // Instantaneous Center of Zero Acceleration in free flight:
+            // In Unity's left-handed frame, a_rot(rho) = alpha * Cross(rho, e), so solving
+            // a_CoM_perp + alpha * Cross(rho, e) = 0 yields rho = Cross(a_CoM_perp, e) / alpha.
+            if (agg.AngularAccelRad > 1e-4f)
+            {
+                Vector3 aCoMPerp = netFPerp / safeMass;
+                Vector3 rho = agg.HasSignificantNetTranslation
+                    ? Vector3.Cross(aCoMPerp, axisDirNormalized) / agg.SignedAngularAccelRad
+                    : Vector3.zero;
+
+                agg.HasInstantaneousPivot = true;
+                agg.InstantaneousPivotOffset = rho;
+                agg.InstantaneousPivotDistance = rho.magnitude;
+                agg.InstantaneousPivotWorld = coM + rho;
+            }
+            else
+            {
+                agg.HasInstantaneousPivot = false;
+                agg.InstantaneousPivotOffset = Vector3.zero;
+                agg.InstantaneousPivotDistance = float.PositiveInfinity;
+                agg.InstantaneousPivotWorld = coM;
+            }
         }
 
         private static void ComputeTakeoffRotationMetrics(VesselMechanicsSnapshot snapshot)

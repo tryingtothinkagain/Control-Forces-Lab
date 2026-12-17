@@ -31,13 +31,14 @@ namespace ControlTorqueLab
         private float _lastRefreshTime;
         private Vector2 _surfaceScrollPos;
 
-        private Rect _windowRect = new Rect(310f, 80f, 455f, 470f);
+        private Rect _windowRect = new Rect(310f, 70f, 465f, 540f);
         private bool _stylesInitialized;
         private GUIStyle _windowStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _sectionStyle;
         private GUIStyle _mutedStyle;
         private GUIStyle _valueStyle;
+        private GUIStyle _barLabelStyle;
         private GUIStyle _compactBtnStyle;
         private GUIStyle _activeBtnStyle;
         private GUIStyle _checkOnStyle;
@@ -45,6 +46,11 @@ namespace ControlTorqueLab
         private Texture2D _activeBtnTex;
         private Texture2D _checkOnTex;
         private Texture2D _checkOffTex;
+        private Texture2D _barBgTex;
+        private Texture2D _barTransTex;
+        private Texture2D _barPitchTex;
+        private Texture2D _barYawTex;
+        private Texture2D _barRollTex;
 
         private void Awake()
         {
@@ -97,20 +103,22 @@ namespace ControlTorqueLab
                 Destroy(_toolbarIcon);
                 _toolbarIcon = null;
             }
-            if (_activeBtnTex != null)
+            DestroyTex(ref _activeBtnTex);
+            DestroyTex(ref _checkOnTex);
+            DestroyTex(ref _checkOffTex);
+            DestroyTex(ref _barBgTex);
+            DestroyTex(ref _barTransTex);
+            DestroyTex(ref _barPitchTex);
+            DestroyTex(ref _barYawTex);
+            DestroyTex(ref _barRollTex);
+        }
+
+        private static void DestroyTex(ref Texture2D tex)
+        {
+            if (tex != null)
             {
-                Destroy(_activeBtnTex);
-                _activeBtnTex = null;
-            }
-            if (_checkOnTex != null)
-            {
-                Destroy(_checkOnTex);
-                _checkOnTex = null;
-            }
-            if (_checkOffTex != null)
-            {
-                Destroy(_checkOffTex);
-                _checkOffTex = null;
+                Destroy(tex);
+                tex = null;
             }
         }
 
@@ -294,7 +302,7 @@ namespace ControlTorqueLab
                 DrawHudWindow,
                 "Control Forces Lab",
                 _windowStyle,
-                GUILayout.Width(455f));
+                GUILayout.Width(465f));
 
             // Keep window clamped inside screen bounds
             _windowRect.x = Mathf.Clamp(_windowRect.x, 4f, Mathf.Max(4f, Screen.width - _windowRect.width - 4f));
@@ -313,6 +321,11 @@ namespace ControlTorqueLab
             _activeBtnTex = MakeSolidTex(new Color(0.18f, 0.50f, 0.76f, 0.94f));
             _checkOnTex = MakeSolidTex(new Color(0.15f, 0.34f, 0.24f, 0.88f));
             _checkOffTex = MakeSolidTex(new Color(0.14f, 0.16f, 0.20f, 0.82f));
+            _barBgTex = MakeSolidTex(new Color(0.08f, 0.10f, 0.14f, 0.92f));
+            _barTransTex = MakeSolidTex(new Color(0.86f, 0.68f, 0.14f, 0.90f));
+            _barPitchTex = MakeSolidTex(new Color(0.92f, 0.36f, 0.14f, 0.94f));
+            _barYawTex = MakeSolidTex(new Color(0.12f, 0.66f, 0.90f, 0.94f));
+            _barRollTex = MakeSolidTex(new Color(0.22f, 0.78f, 0.34f, 0.94f));
 
             _windowStyle = new GUIStyle(HighLogic.Skin.window)
             {
@@ -346,6 +359,14 @@ namespace ControlTorqueLab
                 richText = true,
                 wordWrap = true
             };
+
+            _barLabelStyle = new GUIStyle(HighLogic.Skin.label)
+            {
+                fontSize = 11,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+            _barLabelStyle.normal.textColor = Color.white;
 
             _compactBtnStyle = new GUIStyle(HighLogic.Skin.button)
             {
@@ -490,26 +511,27 @@ namespace ControlTorqueLab
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
+            _settings.ShowInstantaneousPivot = DrawCheckOption(_settings.ShowInstantaneousPivot, "Instantaneous Pivot");
             _settings.Show3DLabels = DrawCheckOption(_settings.Show3DLabels, "3D Labels");
-            _settings.ShowXRayThroughCraft = DrawCheckOption(_settings.ShowXRayThroughCraft, "X-Ray Through Hull");
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
+            _settings.ShowXRayThroughCraft = DrawCheckOption(_settings.ShowXRayThroughCraft, "X-Ray Through Hull");
             bool newInducedDrag = DrawCheckOption(_settings.IncludeInducedDrag, "Include Aft Drag");
             if (newInducedDrag != _settings.IncludeInducedDrag)
             {
                 _settings.IncludeInducedDrag = newInducedDrag;
                 MarkDirty();
             }
+            GUILayout.EndHorizontal();
+
             if (_settings.Show3DLabels && _settings.ShowLeverLines)
             {
+                GUILayout.BeginHorizontal();
                 _settings.ShowLeverLengthLabels = DrawCheckOption(_settings.ShowLeverLengthLabels, "Lever Distance (r)");
-            }
-            else
-            {
                 GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndHorizontal();
 
             GUILayout.Space(6f);
 
@@ -569,14 +591,83 @@ namespace ControlTorqueLab
             DrawAxisRow(s.YawAggregate, "Yaw", "#29C7FF");
             DrawAxisRow(s.RollAggregate, "Roll", "#52EB6B");
 
+            GUILayout.Space(6f);
+            GUILayout.Label("Torque : Translation Balance  (Rotation vs. Net Push):", _sectionStyle);
+            DrawTorqueTranslationBarRow(s.PitchAggregate, "Pitch", "#FF6B29", _barPitchTex);
+            DrawTorqueTranslationBarRow(s.YawAggregate, "Yaw", "#29C7FF", _barYawTex);
+            DrawTorqueTranslationBarRow(s.RollAggregate, "Roll", "#52EB6B", _barRollTex);
+
             GUILayout.Space(4f);
             string dragNote = _settings.IncludeInducedDrag
-                ? "Includes aft drag from flap deflection (tilts forces backward)."
-                : "Perpendicular lift/sideforce only (enable 'Include Aft Drag' to add flap drag).";
+                ? "Includes aft drag from flap deflection."
+                : "Perpendicular lift/sideforce only (toggle 'Include Aft Drag' to add flap drag).";
             GUILayout.Label(
-                $"Double-headed CoM arrow = net linear translational force (\u03A3F). {dragNote}\n" +
-                "Units: \u03C4 in kN\u00B7m, I in t\u00B7m\u00B2, \u03B1 = |\u03C4|/I in \u00B0/s\u00B2, F in kN.",
+                "Bar: rotational (\u03B1\u00B7k_g) vs. linear (F/M) accel. \u03C4/F = kN\u00B7m per kN (\u221E = pure couple). " + dragNote,
                 _mutedStyle);
+        }
+
+        private void DrawTorqueTranslationBarRow(AxisAggregate agg, string label, string hexColor, Texture2D rotFillTex)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<color={hexColor}><b>{label}</b></color>", _valueStyle, GUILayout.Width(52f));
+
+            Rect barRect = GUILayoutUtility.GetRect(210f, 18f, GUILayout.Width(210f), GUILayout.Height(18f));
+            barRect.y += 2f;
+            GUI.DrawTexture(barRect, _barBgTex);
+
+            string ratioText;
+            if (agg.ContributingSurfaces == 0)
+            {
+                DrawShadowedBarText(barRect, "No active surfaces");
+                ratioText = "<color=#99A2AD>\u2014</color>";
+            }
+            else
+            {
+                float rotShare = Mathf.Clamp01(agg.RotationShare);
+                float rotW = Mathf.Round(barRect.width * rotShare);
+                float transW = barRect.width - rotW;
+
+                if (rotW > 0.5f)
+                    GUI.DrawTexture(new Rect(barRect.x, barRect.y, rotW, barRect.height), rotFillTex);
+                if (transW > 0.5f)
+                    GUI.DrawTexture(new Rect(barRect.x + rotW, barRect.y, transW, barRect.height), _barTransTex);
+                if (rotW > 1.5f && transW > 1.5f)
+                    GUI.DrawTexture(new Rect(barRect.x + rotW - 1f, barRect.y, 2f, barRect.height), Texture2D.whiteTexture);
+
+                int rotPct = Mathf.RoundToInt(rotShare * 100f);
+                int transPct = 100 - rotPct;
+                string barText = float.IsPositiveInfinity(agg.TorqueToForceRatio)
+                    ? "100% Pure Couple"
+                    : $"{rotPct}% Rot  |  {transPct}% Trans";
+                DrawShadowedBarText(barRect, barText);
+
+                if (float.IsPositiveInfinity(agg.TorqueToForceRatio))
+                {
+                    ratioText = "<color=#66EE88><b>\u221E (Pure Couple)</b></color>";
+                }
+                else if (Mathf.Abs(agg.AxisTorque) < 1e-4f)
+                {
+                    ratioText = "<color=#FFE666>0.0 m (Trans.)</color>";
+                }
+                else
+                {
+                    ratioText = $"\u03C4/F = <b>{agg.TorqueToForceRatio:F1} m</b>";
+                }
+            }
+
+            GUILayout.Space(6f);
+            GUILayout.Label(ratioText, _valueStyle);
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawShadowedBarText(Rect rect, string text)
+        {
+            Color prev = GUI.contentColor;
+            GUI.contentColor = new Color(0f, 0f, 0f, 0.85f);
+            GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text, _barLabelStyle);
+            GUI.contentColor = Color.white;
+            GUI.Label(rect, text, _barLabelStyle);
+            GUI.contentColor = prev;
         }
 
         private void DrawAxisRow(AxisAggregate agg, string label, string hexColor)
